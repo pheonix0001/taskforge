@@ -4,6 +4,7 @@ import healthRoutes from "./routes/health.routes";
 import userRoutes from "./routes/user.routes";
 import authRoutes from "./routes/auth.routes";
 import { errorHandler } from "./middleware/error-handler";
+import jobRoutes from "./routes/job.routes";
 
 const app = express();
 
@@ -21,5 +22,5 @@ app.use("/users", userRoutes);
 app.use("/auth", authRoutes);
 
 app.use(errorHandler);
-
+app.use("/jobs", jobRoutes);
 export default app;

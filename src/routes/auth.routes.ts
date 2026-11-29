@@ -12,7 +12,7 @@ import {
   loginSchema,
   refreshSchema,
 } from "../schemas/auth.schema";
-
+import { authorize } from "../middleware/authorize.middleware";
 
 
 const router = Router();
@@ -46,5 +46,16 @@ router.get("/me", authenticate, (req, res) => {
     user: req.user,
   });
 });
-
+// Only authenticated administrators can access this route.
+router.get(
+  "/admin-test",
+  authenticate,
+  authorize("ADMIN"),
+  (_req, res) => {
+    // This handler runs only when the user's role is ADMIN.
+    return res.status(200).json({
+      message: "Welcome, Admin!",
+    });
+  }
+);
 export default router;
