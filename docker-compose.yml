@@ -1,5 +1,7 @@
+
 services:
 
+  # PostgreSQL database
   postgres:
     image: postgres:17
     container_name: taskforge-postgres
@@ -13,6 +15,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  # Redis (kept for possible future caching use)
   redis:
     image: redis:7
     container_name: taskforge-redis
@@ -22,6 +25,57 @@ services:
     volumes:
       - redis_data:/data
 
+  # Apache Kafka
+  kafka:
+    image: apache/kafka:4.4.0
+    hostname: kafka
+    container_name: taskforge-kafka
+    restart: unless-stopped
+
+    ports:
+      - "9092:9092"
+
+    volumes:
+      - kafka_data:/tmp/kraft-combined-logs
+
+    environment:
+      # Unique ID for this Kafka node.
+      KAFKA_NODE_ID: 1
+
+      # This node acts as both broker and controller.
+      KAFKA_PROCESS_ROLES: "broker,controller"
+
+      # Define the security protocols for each listener.
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT"
+
+      # Identify the controller node.
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:29093"
+
+      # Define the network listeners.
+      KAFKA_LISTENERS: "CONTROLLER://:29093,PLAINTEXT_HOST://:9092,PLAINTEXT://:19092"
+
+      # Address clients should use to connect.
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT_HOST://localhost:9092,PLAINTEXT://kafka:19092"
+
+      # Controller communication settings. 
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_INTER_BROKER_LISTENER_NAME: "PLAINTEXT"
+
+      # Cluster ID used to identify this Kafka cluster.
+      CLUSTER_ID: "4L6g3nShT-eMCtK--X86sw"
+
+      # Single-broker development configuration.
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: 1
+
+      # Where Kafka stores its messages and metadata.
+      KAFKA_LOG_DIRS: "/tmp/kraft-combined-logs"
+
 volumes:
   postgres_data:
   redis_data:
+  kafka_data:

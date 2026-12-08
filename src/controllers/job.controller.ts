@@ -3,7 +3,7 @@ import { Request, Response, NextFunction } from "express";
 import { createJob } from "../services/job.service";
 import { AppError } from "../errors/app-error";
 import { getUserJobs } from "../services/job.service";
-import { getUserJobById } from "../services/job.service";
+import { getUserJobById, cancelJob } from "../services/job.service";
 //handle the request to create a new job
 export async function createJobController(
   req: Request,
@@ -100,3 +100,37 @@ export async function getJobByIdController(
   }
 }
 
+export async function cancelJobController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    // Get the authenticated user's ID from the verified JWT.
+    const userId = req.user?.userId;
+
+    // Make sure the request belongs to an authenticated user.
+    if (!userId) {
+      throw new AppError("Authentication required", 401);
+    }
+
+    // Extract the job ID from the URL parameters.
+    const jobId = req.params.id;
+
+    // Make sure the job ID is a single non-empty string.
+    if (typeof jobId !== "string" || !jobId.trim()) {
+      throw new AppError("Invalid job ID", 400);
+    }
+
+    // Attempt to cancel the job only if it belongs to this user.
+    await cancelJob(userId, jobId);
+
+    // Return a success message.
+    return res.status(200).json({
+      message: "Job canceled successfully",
+    });
+  } catch (error) {
+    // Forward errors to the global error handler.
+    return next(error);
+  }
+}

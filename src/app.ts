@@ -20,7 +20,6 @@ app.get("/health", (_req, res) => {
 app.use(healthRoutes);
 app.use("/users", userRoutes);
 app.use("/auth", authRoutes);
-
-app.use(errorHandler);
 app.use("/jobs", jobRoutes);
+app.use(errorHandler);
 export default app;

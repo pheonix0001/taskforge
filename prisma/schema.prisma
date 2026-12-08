@@ -96,3 +96,40 @@ model JobAttempt {
   @@unique([jobId, attemptNumber])
   @@index([jobId])
 }
+
+model OutboxEvent {
+  id            String    @id @default(uuid())
+
+  // Identifies which entity generated this event.
+  // For our first implementation, this will be "JOB".
+  aggregateType String
+
+  // ID of the related entity, such as the Job ID.
+  aggregateId   String
+
+  // Identifies what happened.
+  // Example: JOB_CREATED.
+  eventType     String
+
+  // Contains the event data that will eventually be published to Kafka.
+  payload       Json
+
+  // Number of times the publisher has attempted delivery.
+  attempts      Int       @default(0)
+
+  // Stores the most recent publishing error, if any.
+  lastError     String?
+
+  // When the event was created.
+  createdAt     DateTime  @default(now())
+
+  // Null means the event has not yet been published.
+  // A timestamp means Kafka publishing was acknowledged.
+  publishedAt   DateTime?
+
+  // Helps find unpublished events in creation order.
+  @@index([publishedAt, createdAt])
+
+  // Helps find events belonging to a particular entity.
+  @@index([aggregateType, aggregateId])
+}
